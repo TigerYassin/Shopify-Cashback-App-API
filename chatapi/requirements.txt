@@ -1,0 +1,6 @@
+flask
+flask_swagger_ui
+markupsafe
+python-dotenv
+watchdog
+sqlite3

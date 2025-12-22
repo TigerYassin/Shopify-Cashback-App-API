@@ -1,0 +1,433 @@
+openapi: "3.0.3"
+info:
+  title: "Chat API"
+  description: "A simple chat application API with users, channels, and messages."
+  version: "1.0.0"
+servers:
+  - url: "http://127.0.0.1:5000"
+    description: "Local development server"
+paths:
+  /user:
+    post:
+      summary: "Create a new user"
+      tags:
+        - "Users"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "username"
+              properties:
+                username:
+                  type: "string"
+                  example: "alice"
+      responses:
+        201:
+          description: "User created successfully"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        400:
+          description: "Invalid input or user already exists"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /user/{userid}:
+    get:
+      summary: "Get user info"
+      tags:
+        - "Users"
+      parameters:
+        - name: "userid"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          example: "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90"
+      responses:
+        200:
+          description: "User found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        404:
+          description: "User not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /channel:
+    post:
+      summary: "Create a new channel"
+      tags:
+        - "Channels"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "channelname"
+                - "user_ids"
+              properties:
+                channelname:
+                  type: "string"
+                  example: "general"
+                user_ids:
+                  type: "array"
+                  items:
+                    type: "string"
+                  example:
+                    - "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90"
+                    - "81b637d8fcd2c6da6359e6963113a1170de795e4b725b84d1e0b4cfd9ec58ce9"
+      responses:
+        201:
+          description: "Channel created successfully"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+        400:
+          description: "Invalid input or channel already exists"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        404:
+          description: "One or more users not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /channel/{channelid}:
+    get:
+      summary: "Get channel info"
+      tags:
+        - "Channels"
+      parameters:
+        - name: "channelid"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          example: "24bbedb9c4ce1d75ee4d83cddd1f789db02efa6b0c16ccfc6e17f763c760ea0c"
+      responses:
+        200:
+          description: "Channel found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Channel"
+        404:
+          description: "Channel not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /updates/user/{userid}:
+    get:
+      summary: "Pull messages for a user across all their channels"
+      tags:
+        - "Messages"
+      parameters:
+        - name: "userid"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          example: "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90"
+        - name: "last_time"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+          description: "ISO 8601 timestamp. Only returns messages with time >= last_time."
+          example: "2025-12-20T10:30:00"
+      responses:
+        200:
+          description: "User updates"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserUpdate"
+  /updates/user:
+    post:
+      summary: "Batch send messages to multiple channels"
+      tags:
+        - "Messages"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "userid"
+                - "update"
+              properties:
+                userid:
+                  type: "string"
+                  example: "81b637d8fcd2c6da6359e6963113a1170de795e4b725b84d1e0b4cfd9ec58ce9"
+                update:
+                  type: "object"
+                  additionalProperties:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        message:
+                          type: "string"
+      responses:
+        201:
+          description: "Messages sent successfully"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserUpdate"
+        400:
+          description: "Invalid input"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        404:
+          description: "User not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /updates/channel/{channelid}:
+    get:
+      summary: "Pull messages for a channel"
+      tags:
+        - "Messages"
+      parameters:
+        - name: "channelid"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          example: "24bbedb9c4ce1d75ee4d83cddd1f789db02efa6b0c16ccfc6e17f763c760ea0c"
+        - name: "last_time"
+          in: "query"
+          required: false
+          schema:
+            type: "string"
+          description: "ISO 8601 timestamp. Only returns messages with time >= last_time."
+          example: "2025-12-20T10:30:00"
+      responses:
+        200:
+          description: "Channel updates"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelUpdate"
+    post:
+      summary: "Send messages to a channel"
+      tags:
+        - "Messages"
+      parameters:
+        - name: "channelid"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          example: "24bbedb9c4ce1d75ee4d83cddd1f789db02efa6b0c16ccfc6e17f763c760ea0c"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "update"
+              properties:
+                update:
+                  type: "array"
+                  items:
+                    type: "object"
+                    required:
+                      - "userid"
+                      - "message"
+                    properties:
+                      userid:
+                        type: "string"
+                      message:
+                        type: "string"
+      responses:
+        201:
+          description: "Messages sent successfully"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelUpdate"
+        400:
+          description: "Invalid input"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        404:
+          description: "Channel not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /generate/userid/{username}:
+    get:
+      summary: "Generate a userid from a username without creating the user"
+      tags:
+        - "Utilities"
+      parameters:
+        - name: "username"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          example: "alice"
+      responses:
+        200:
+          description: "Generated userid"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  username:
+                    type: "string"
+                  userid:
+                    type: "string"
+        400:
+          description: "Invalid username"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /generate/channelid:
+    post:
+      summary: "Generate a channelid without creating the channel"
+      tags:
+        - "Utilities"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              required:
+                - "channelname"
+                - "user_ids"
+              properties:
+                channelname:
+                  type: "string"
+                  example: "general"
+                user_ids:
+                  type: "array"
+                  items:
+                    type: "string"
+      responses:
+        200:
+          description: "Generated channelid"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  channelname:
+                    type: "string"
+                  user_ids:
+                    type: "array"
+                    items:
+                      type: "string"
+                  channelid:
+                    type: "string"
+        400:
+          description: "Invalid input"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    User:
+      type: "object"
+      properties:
+        username:
+          type: "string"
+          example: "alice"
+        userid:
+          type: "string"
+          example: "2bd806c97f0e00af1a1fc3328fa763a9269723c8db8fac4f93af71db186d6e90"
+        channels:
+          type: "array"
+          items:
+            type: "string"
+    Channel:
+      type: "object"
+      properties:
+        channelname:
+          type: "string"
+          example: "general"
+        channelid:
+          type: "string"
+          example: "24bbedb9c4ce1d75ee4d83cddd1f789db02efa6b0c16ccfc6e17f763c760ea0c"
+        original_users:
+          type: "array"
+          items:
+            type: "string"
+        current_users:
+          type: "array"
+          items:
+            type: "string"
+        time_created:
+          type: "string"
+          example: "2025-12-20T10:30:00.123456"
+        time_updated:
+          type: "string"
+          example: "2025-12-20T10:30:00.123456"
+    Message:
+      type: "object"
+      properties:
+        time:
+          type: "string"
+          example: "2025-12-20T10:30:00.123456"
+        channelid:
+          type: "string"
+        userid:
+          type: "string"
+        message:
+          type: "string"
+          example: "Hello!"
+    UserUpdate:
+      type: "object"
+      properties:
+        userid:
+          type: "string"
+        update:
+          type: "object"
+          additionalProperties:
+            type: "array"
+            items:
+              $ref: "#/components/schemas/Message"
+    ChannelUpdate:
+      type: "object"
+      properties:
+        channelid:
+          type: "string"
+        update:
+          type: "array"
+          items:
+            $ref: "#/components/schemas/Message"
+    Error:
+      type: "object"
+      properties:
+        error:
+          type: "string"
+          example: "user not found"
