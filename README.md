@@ -1,10 +1,15 @@
-# Shopify Cashback APP API for 2025
+# Chat API
+
+a simple flask app api
 
 
-Shopify Cashback app API allows you to issue and manage cashback activities within the Shopify App for free. Start for Free.  
+run with
+```
+flask run
+```
+while in the correct folder
 
-
-[Shopify Cashback API](https://pabloo.com)
-
-
-APP on the Shopify App Store: [Try for Free](https://apps.shopify.com/pabloo-store-credit)
+access swagger ui docs at
+```
+127.0.0.1:5000/apidocs
+```
