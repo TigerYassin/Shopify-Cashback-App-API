@@ -1,0 +1,22 @@
+## Store Credit API
+
+- Namespaces & Endpoints
+    - Customers
+        - fetch_customers
+            - takes list of customers
+        - read_all_customers
+        - create_customer
+        - delete_customer
+        - update_customer
+            - name, email, phone number, address, etc
+    - Cashback
+        - create_cashback
+        - update_cashback
+        - delete_cashback
+        - read_cashback
+        - read_all_cashback
+    - Activities
+        - create_activity
+        - read_activities
+            - takes list of activity IDs or list of customers
+        - read_all_activities
